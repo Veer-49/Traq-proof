@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep task status transitions and admin authorization in the database, with RLS on user data, because client-side checks are not a security boundary.
+- Store authorization roles in a dedicated role table rather than on account or profile records, because client-editable profile fields must never grant privileges.
