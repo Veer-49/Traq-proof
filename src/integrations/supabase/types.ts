@@ -14,16 +14,364 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admin_actions: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: Json
+          entity_id: string | null
+          entity_type: string
+          id: string
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      alarm_logs: {
+        Row: {
+          acknowledged_at: string | null
+          alarm_type: string
+          id: string
+          task_id: string
+          triggered_at: string
+          user_id: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          alarm_type?: string
+          id?: string
+          task_id: string
+          triggered_at?: string
+          user_id: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          alarm_type?: string
+          id?: string
+          task_id?: string
+          triggered_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alarm_logs_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          id: string
+          message: string
+          notification_type: string
+          read_at: string | null
+          sent_at: string
+          task_id: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          message: string
+          notification_type: string
+          read_at?: string | null
+          sent_at?: string
+          task_id?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          message?: string
+          notification_type?: string
+          read_at?: string | null
+          sent_at?: string
+          task_id?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proofs: {
+        Row: {
+          captured_at: string
+          id: string
+          image_path: string
+          latitude: number | null
+          longitude: number | null
+          review_note: string | null
+          reviewed_at: string | null
+          task_id: string
+          uploaded_at: string
+          user_id: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          verified_by: string | null
+        }
+        Insert: {
+          captured_at?: string
+          id?: string
+          image_path: string
+          latitude?: number | null
+          longitude?: number | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          task_id: string
+          uploaded_at?: string
+          user_id?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_by?: string | null
+        }
+        Update: {
+          captured_at?: string
+          id?: string
+          image_path?: string
+          latitude?: number | null
+          longitude?: number | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          task_id?: string
+          uploaded_at?: string
+          user_id?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proofs_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: true
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_assignments: {
+        Row: {
+          assigned_at: string
+          id: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          id?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          id?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_assignments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_logs: {
+        Row: {
+          details: Json
+          event_at: string
+          event_type: string
+          id: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          details?: Json
+          event_at?: string
+          event_type: string
+          id?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          details?: Json
+          event_at?: string
+          event_type?: string
+          id?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_logs_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_schedules: {
+        Row: {
+          created_at: string
+          deadline: string
+          id: string
+          scheduled_date: string
+          status: Database["public"]["Enums"]["task_status"]
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deadline: string
+          id?: string
+          scheduled_date: string
+          status?: Database["public"]["Enums"]["task_status"]
+          task_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          deadline?: string
+          id?: string
+          scheduled_date?: string
+          status?: Database["public"]["Enums"]["task_status"]
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_schedules_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          alarm_enabled: boolean
+          category: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          deadline: string
+          description: string
+          grace_period_minutes: number
+          id: string
+          missed_at: string | null
+          proof_required: boolean
+          proof_type: string
+          recurrence: Database["public"]["Enums"]["recurrence_type"]
+          status: Database["public"]["Enums"]["task_status"]
+          timezone: string
+          title: string
+        }
+        Insert: {
+          alarm_enabled?: boolean
+          category?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          deadline: string
+          description?: string
+          grace_period_minutes?: number
+          id?: string
+          missed_at?: string | null
+          proof_required?: boolean
+          proof_type?: string
+          recurrence?: Database["public"]["Enums"]["recurrence_type"]
+          status?: Database["public"]["Enums"]["task_status"]
+          timezone?: string
+          title: string
+        }
+        Update: {
+          alarm_enabled?: boolean
+          category?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          deadline?: string
+          description?: string
+          grace_period_minutes?: number
+          id?: string
+          missed_at?: string | null
+          proof_required?: boolean
+          proof_type?: string
+          recurrence?: Database["public"]["Enums"]["recurrence_type"]
+          status?: Database["public"]["Enums"]["task_status"]
+          timezone?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      evaluate_my_deadlines: { Args: never; Returns: number }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      recurrence_type: "once" | "daily" | "weekly" | "custom"
+      task_status: "pending" | "completed" | "missed" | "overdue" | "cancelled"
+      verification_status: "pending" | "verified" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +498,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      recurrence_type: ["once", "daily", "weekly", "custom"],
+      task_status: ["pending", "completed", "missed", "overdue", "cancelled"],
+      verification_status: ["pending", "verified", "rejected"],
+    },
   },
 } as const
