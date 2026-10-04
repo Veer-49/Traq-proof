@@ -15,6 +15,13 @@
       "when": 1791103736685,
       "tag": "0001_taqproof_status_security",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791103795238,
+      "tag": "0002_taqproof_status_and_proof_validation",
+      "breakpoints": true
     }
   ]
 }
