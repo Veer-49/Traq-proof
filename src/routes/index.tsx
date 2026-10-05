@@ -159,7 +159,7 @@ function TraqProof() {
   }
 
   async function reviewProof(proof: Proof, status: "verified" | "rejected") {
-    const { error } = await supabase.from("proofs").update({ verification_status: status, verified_by: user?.id, reviewed_at: new Date().toISOString() }).eq("id", proof.id);
+    const { error } = await supabase.from("proofs").update({ verification_status: status, verified_by: user?.id ?? null, reviewed_at: new Date().toISOString() }).eq("id", proof.id);
     if (error) setNotice(messageOf(error)); else if (user) await loadData(user);
   }
 
@@ -244,14 +244,14 @@ function HomeView(props: { email: string; tasks: Task[]; proofs: Proof[]; comple
   </>;
 }
 
-function Metric(props: { label: string; value: number; note: string; tone?: "good" | "bad" }) { return <div className="glass-panel rounded-md p-5"><p className="text-sm text-muted-foreground">{props.label}</p><div className={`mt-4 text-3xl font-semibold ${props.tone === "good" ? "text-primary" : props.tone === "bad" ? "text-destructive" : ""}`}>{props.value}</div><p className="mt-1 text-xs text-muted-foreground">{props.note}</p></div>; }
+function Metric(props: { label: string; value: number; note: string; tone?: "good" | "bad" | undefined }) { return <div className="glass-panel rounded-md p-5"><p className="text-sm text-muted-foreground">{props.label}</p><div className={`mt-4 text-3xl font-semibold ${props.tone === "good" ? "text-primary" : props.tone === "bad" ? "text-destructive" : ""}`}>{props.value}</div><p className="mt-1 text-xs text-muted-foreground">{props.note}</p></div>; }
 
 function TaskList(props: { tasks: Task[]; proofs: Proof[]; onProof: (task: Task) => void; compact?: boolean }) {
   const list = props.compact ? props.tasks : props.tasks;
   return <section className="space-y-4"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-primary">TASK REGISTER</p><h1 className="mt-2 text-3xl font-semibold">{props.compact ? "" : "Tasks"}</h1></div><p className="text-sm text-muted-foreground">{list.length} {list.length === 1 ? "task" : "tasks"}</p></div><div className="divide-y divide-border rounded-md border border-border bg-card">{list.map((task) => <TaskRow key={task.id} task={task} proof={props.proofs.find((item) => item.task_id === task.id)} onProof={props.onProof} />)}{!list.length && <p className="p-8 text-center text-sm text-muted-foreground">No tasks yet. Add one to get started.</p>}</div></section>;
 }
 
-function TaskRow(props: { task: Task; proof?: Proof; onProof: (task: Task) => void }) {
+function TaskRow(props: { task: Task; proof?: Proof | undefined; onProof: (task: Task) => void }) {
   const status = getStatus(props.task);
   return <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5"><div className={`grid h-9 w-9 shrink-0 place-items-center rounded-md ${status === "completed" ? "bg-accent text-accent-foreground" : status === "missed" ? "bg-destructive/10 text-destructive" : "bg-secondary text-primary"}`}>{status === "completed" ? <Check className="h-4 w-4" /> : status === "missed" ? <X className="h-4 w-4" /> : <Clock3 className="h-4 w-4" />}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{props.task.title}</h3><StatusBadge status={status} /></div><p className="mt-1 text-xs text-muted-foreground">{props.task.category} · due {formatTime(props.task.deadline)} · grace {props.task.grace_period_minutes} min</p>{props.proof && <p className="mt-1 text-xs text-muted-foreground">Proof sent {formatDateTime(props.proof.uploaded_at)} · {props.proof.verification_status}</p>}</div>{status === "pending" || status === "overdue" ? <Button size="sm" onClick={() => props.onProof(props.task)}><Camera /> Add proof</Button> : null}</div>;
 }
