@@ -1,4 +1,4 @@
-# TaqProof roadmap
+# TraqProof roadmap
 
 - [ ] Create secure task, schedule, proof, history, notification, and alarm tables with RLS.
 - [ ] Build account entry and the mobile task, proof-submission, and history experience.

@@ -78,10 +78,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TaqProof — Task accountability" },
+      { title: "TraqProof — Task accountability" },
       { name: "description", content: "A dependable daily log for tasks and proof of completion." },
-      { name: "author", content: "TaqProof" },
-      { property: "og:title", content: "TaqProof — Task accountability" },
+      { name: "author", content: "TraqProof" },
+      { property: "og:title", content: "TraqProof — Task accountability" },
       { property: "og:description", content: "A dependable daily log for tasks and proof of completion." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

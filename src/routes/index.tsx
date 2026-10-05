@@ -16,18 +16,18 @@ type Page = "home" | "tasks" | "add" | "history" | "admin";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "TaqProof — Task accountability" },
+      { title: "TraqProof — Task accountability" },
       { name: "description", content: "A dependable daily log for tasks and proof of completion." },
-      { property: "og:title", content: "TaqProof — Task accountability" },
+      { property: "og:title", content: "TraqProof — Task accountability" },
       { property: "og:description", content: "A dependable daily log for tasks and proof of completion." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: TaqProof,
+  component: TraqProof,
 });
 
-function TaqProof() {
+function TraqProof() {
   const [user, setUser] = useState<User | null>(null);
   const [page, setPage] = useState<Page>("home");
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -206,7 +206,7 @@ function AuthScreen(props: { email: string; setEmail: (v: string) => void; passw
     <div className="relative grid w-full max-w-5xl overflow-hidden rounded-lg border border-border bg-card shadow-xl md:grid-cols-[1.05fr_0.95fr]">
       <section className="relative hidden min-h-[590px] flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground md:flex">
         <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "linear-gradient(140deg, transparent 20%, currentColor 20.2%, transparent 20.5%, transparent 68%, currentColor 68.2%, transparent 68.5%)" }} />
-        <div className="relative"><div className="mb-14 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-md bg-primary-foreground/15"><FileCheck2 /></span><span className="text-xl font-semibold">TaqProof</span></div><p className="max-w-sm text-4xl font-semibold leading-tight">Keep your word. Keep the record.</p><p className="mt-5 max-w-sm text-base leading-relaxed text-primary-foreground/75">A calm, clear place to plan the day and record what got done.</p></div>
+        <div className="relative"><div className="mb-14 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-md bg-primary-foreground/15"><FileCheck2 /></span><span className="text-xl font-semibold">TraqProof</span></div><p className="max-w-sm text-4xl font-semibold leading-tight">Keep your word. Keep the record.</p><p className="mt-5 max-w-sm text-base leading-relaxed text-primary-foreground/75">A calm, clear place to plan the day and record what got done.</p></div>
         <div className="relative glass-panel rounded-md p-5 text-primary-foreground"><div className="flex items-center justify-between"><span className="text-sm">Today's record</span><span className="text-xs">LIVE LOG</span></div><div className="mt-5 flex items-end gap-3"><span className="text-5xl font-semibold">07</span><span className="pb-1 text-sm text-primary-foreground/75">completed tasks</span></div><div className="mt-5 h-1.5 overflow-hidden rounded bg-primary-foreground/20"><div className="h-full w-2/3 rounded bg-primary-foreground" /></div></div>
       </section>
       <section className="flex min-h-[560px] flex-col justify-center p-6 sm:p-10">
@@ -217,14 +217,14 @@ function AuthScreen(props: { email: string; setEmail: (v: string) => void; passw
           {props.notice && <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">{props.notice}</p>}
           <Button className="h-11 w-full" disabled={props.busy}>{props.busy ? <LoaderCircle className="animate-spin" /> : null}{props.authMode === "sign-in" ? "Sign in" : "Create account"}</Button>
         </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">{props.authMode === "sign-in" ? "New to TaqProof?" : "Already have an account?"}{" "}<button className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => props.setAuthMode(props.authMode === "sign-in" ? "create" : "sign-in")}>{props.authMode === "sign-in" ? "Create an account" : "Sign in"}</button></p>
+        <p className="mt-6 text-center text-sm text-muted-foreground">{props.authMode === "sign-in" ? "New to TraqProof?" : "Already have an account?"}{" "}<button className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => props.setAuthMode(props.authMode === "sign-in" ? "create" : "sign-in")}>{props.authMode === "sign-in" ? "Create an account" : "Sign in"}</button></p>
         <p className="mt-auto pt-10 text-xs text-muted-foreground">Sign-in accounts only. No public task details.</p>
       </section>
     </div>
   </main>;
 }
 
-function Brand() { return <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground"><FileCheck2 className="h-5 w-5" /></span><span className="text-lg font-semibold">TaqProof</span></div>; }
+function Brand() { return <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground"><FileCheck2 className="h-5 w-5" /></span><span className="text-lg font-semibold">TraqProof</span></div>; }
 
 function NavButton(props: { active: boolean; label: string; icon: typeof LayoutDashboard; onClick: () => void; compact?: boolean }) {
   const Icon = props.icon;
