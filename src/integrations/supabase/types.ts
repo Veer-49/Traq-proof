@@ -173,6 +173,27 @@ export type Database = {
           },
         ]
       }
+      push_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          token: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       task_assignments: {
         Row: {
           assigned_at: string
@@ -284,12 +305,15 @@ export type Database = {
           created_by: string
           deadline: string
           description: string
+          due_push_at: string | null
           grace_period_minutes: number
           id: string
           missed_at: string | null
+          missed_push_at: string | null
           proof_required: boolean
           proof_type: string
           recurrence: Database["public"]["Enums"]["recurrence_type"]
+          reminder_push_at: string | null
           status: Database["public"]["Enums"]["task_status"]
           timezone: string
           title: string
@@ -302,12 +326,15 @@ export type Database = {
           created_by?: string
           deadline: string
           description?: string
+          due_push_at?: string | null
           grace_period_minutes?: number
           id?: string
           missed_at?: string | null
+          missed_push_at?: string | null
           proof_required?: boolean
           proof_type?: string
           recurrence?: Database["public"]["Enums"]["recurrence_type"]
+          reminder_push_at?: string | null
           status?: Database["public"]["Enums"]["task_status"]
           timezone?: string
           title: string
@@ -320,12 +347,15 @@ export type Database = {
           created_by?: string
           deadline?: string
           description?: string
+          due_push_at?: string | null
           grace_period_minutes?: number
           id?: string
           missed_at?: string | null
+          missed_push_at?: string | null
           proof_required?: boolean
           proof_type?: string
           recurrence?: Database["public"]["Enums"]["recurrence_type"]
+          reminder_push_at?: string | null
           status?: Database["public"]["Enums"]["task_status"]
           timezone?: string
           title?: string
@@ -358,6 +388,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      evaluate_all_deadlines: { Args: never; Returns: number }
       evaluate_my_deadlines: { Args: never; Returns: number }
       has_role: {
         Args: {
