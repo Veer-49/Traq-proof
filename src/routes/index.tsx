@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlarmCenter, unlockAlarmAudio } from "@/components/AlarmCenter";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -182,7 +183,7 @@ function TraqProof() {
           <div className="lg:hidden"><Brand /></div><p className="hidden text-sm text-muted-foreground lg:block">{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date())}</p>
           <div className="ml-auto flex items-center gap-3"><span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span><Button variant="outline" size="icon" className="lg:hidden" aria-label="Sign out" onClick={() => supabase.auth.signOut()}><LogOut /></Button></div>
         </header>
-        <div className="mx-auto max-w-5xl space-y-7 px-5 py-7 md:px-8 md:py-9">
+        <div className="mx-auto max-w-5xl space-y-7 px-5 py-7 md:px-8 md:py-9" onPointerDown={unlockAlarmAudio}>
           {notice && <div role="status" className="flex items-start justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm">{notice}<Button variant="ghost" size="icon" className="-my-1 h-7 w-7" aria-label="Dismiss message" onClick={() => setNotice("")}><X /></Button></div>}
           {page === "home" && <HomeView email={user.email ?? ""} tasks={todayTasks} proofs={proofs} completionPercent={completionPercent} completed={completedToday} pending={pendingToday} missed={missedToday} onProof={(task) => setProofTask(task)} onNavigate={setPage} />}
           {page === "tasks" && <TaskList tasks={tasks} proofs={proofs} onProof={(task) => setProofTask(task)} />}
@@ -196,6 +197,7 @@ function TraqProof() {
     <nav className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden" style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}>
       {navItems.map((item) => <NavButton key={item.id} active={page === item.id} label={item.label} icon={item.icon} onClick={() => setPage(item.id)} compact />)}
     </nav>
+    <AlarmCenter tasks={tasks} onProof={(id) => { const t = tasks.find((x) => x.id === id); if (t) setProofTask(t); }} />
     {proofTask && <ProofDialog task={proofTask} busy={busy} preview={proofPreview} onClose={() => { setProofTask(null); setProofFile(null); setProofPreview(""); }} onFile={(file) => { if (proofPreview) URL.revokeObjectURL(proofPreview); setProofFile(file); setProofPreview(URL.createObjectURL(file)); }} onSubmit={submitProof} />}
   </div>;
 }
