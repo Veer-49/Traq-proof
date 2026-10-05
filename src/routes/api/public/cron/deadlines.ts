@@ -59,7 +59,7 @@ export const Route = createFileRoute("/api/public/cron/deadlines")({
         let sent = 0;
         for (const job of jobs) {
           for (const task of job.rows) {
-            await db.from("tasks").update({ [job.col]: nowIso }).eq("id", task.id);
+            await db.from("tasks").update({ [job.col]: nowIso } as Record<"due_push_at", string>).eq("id", task.id);
             const { data: tokens } = await db.from("push_tokens").select("token").eq("user_id", task.created_by);
             for (const { token } of tokens ?? []) {
               const r = await sendPush(token, job.title(task.title), job.body, task.id);
