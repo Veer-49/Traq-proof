@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlarmCenter, unlockAlarmAudio } from "@/components/AlarmCenter";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,18 +17,18 @@ type Page = "home" | "tasks" | "add" | "history" | "admin";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "TaqProof — Task accountability" },
+      { title: "TraqProof — Task accountability" },
       { name: "description", content: "A dependable daily log for tasks and proof of completion." },
-      { property: "og:title", content: "TaqProof — Task accountability" },
+      { property: "og:title", content: "TraqProof — Task accountability" },
       { property: "og:description", content: "A dependable daily log for tasks and proof of completion." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: TaqProof,
+  component: TraqProof,
 });
 
-function TaqProof() {
+function TraqProof() {
   const [user, setUser] = useState<User | null>(null);
   const [page, setPage] = useState<Page>("home");
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -158,7 +159,7 @@ function TaqProof() {
   }
 
   async function reviewProof(proof: Proof, status: "verified" | "rejected") {
-    const { error } = await supabase.from("proofs").update({ verification_status: status, verified_by: user?.id, reviewed_at: new Date().toISOString() }).eq("id", proof.id);
+    const { error } = await supabase.from("proofs").update({ verification_status: status, verified_by: user?.id ?? null, reviewed_at: new Date().toISOString() }).eq("id", proof.id);
     if (error) setNotice(messageOf(error)); else if (user) await loadData(user);
   }
 
@@ -182,7 +183,7 @@ function TaqProof() {
           <div className="lg:hidden"><Brand /></div><p className="hidden text-sm text-muted-foreground lg:block">{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date())}</p>
           <div className="ml-auto flex items-center gap-3"><span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span><Button variant="outline" size="icon" className="lg:hidden" aria-label="Sign out" onClick={() => supabase.auth.signOut()}><LogOut /></Button></div>
         </header>
-        <div className="mx-auto max-w-5xl space-y-7 px-5 py-7 md:px-8 md:py-9">
+        <div className="mx-auto max-w-5xl space-y-7 px-5 py-7 md:px-8 md:py-9" onPointerDown={unlockAlarmAudio}>
           {notice && <div role="status" className="flex items-start justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm">{notice}<Button variant="ghost" size="icon" className="-my-1 h-7 w-7" aria-label="Dismiss message" onClick={() => setNotice("")}><X /></Button></div>}
           {page === "home" && <HomeView email={user.email ?? ""} tasks={todayTasks} proofs={proofs} completionPercent={completionPercent} completed={completedToday} pending={pendingToday} missed={missedToday} onProof={(task) => setProofTask(task)} onNavigate={setPage} />}
           {page === "tasks" && <TaskList tasks={tasks} proofs={proofs} onProof={(task) => setProofTask(task)} />}
@@ -196,6 +197,7 @@ function TaqProof() {
     <nav className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden" style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}>
       {navItems.map((item) => <NavButton key={item.id} active={page === item.id} label={item.label} icon={item.icon} onClick={() => setPage(item.id)} compact />)}
     </nav>
+    <AlarmCenter tasks={tasks} onProof={(id) => { const t = tasks.find((x) => x.id === id); if (t) setProofTask(t); }} />
     {proofTask && <ProofDialog task={proofTask} busy={busy} preview={proofPreview} onClose={() => { setProofTask(null); setProofFile(null); setProofPreview(""); }} onFile={(file) => { if (proofPreview) URL.revokeObjectURL(proofPreview); setProofFile(file); setProofPreview(URL.createObjectURL(file)); }} onSubmit={submitProof} />}
   </div>;
 }
@@ -206,7 +208,7 @@ function AuthScreen(props: { email: string; setEmail: (v: string) => void; passw
     <div className="relative grid w-full max-w-5xl overflow-hidden rounded-lg border border-border bg-card shadow-xl md:grid-cols-[1.05fr_0.95fr]">
       <section className="relative hidden min-h-[590px] flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground md:flex">
         <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "linear-gradient(140deg, transparent 20%, currentColor 20.2%, transparent 20.5%, transparent 68%, currentColor 68.2%, transparent 68.5%)" }} />
-        <div className="relative"><div className="mb-14 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-md bg-primary-foreground/15"><FileCheck2 /></span><span className="text-xl font-semibold">TaqProof</span></div><p className="max-w-sm text-4xl font-semibold leading-tight">Keep your word. Keep the record.</p><p className="mt-5 max-w-sm text-base leading-relaxed text-primary-foreground/75">A calm, clear place to plan the day and record what got done.</p></div>
+        <div className="relative"><div className="mb-14 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-md bg-primary-foreground/15"><FileCheck2 /></span><span className="text-xl font-semibold">TraqProof</span></div><p className="max-w-sm text-4xl font-semibold leading-tight">Keep your word. Keep the record.</p><p className="mt-5 max-w-sm text-base leading-relaxed text-primary-foreground/75">A calm, clear place to plan the day and record what got done.</p></div>
         <div className="relative glass-panel rounded-md p-5 text-primary-foreground"><div className="flex items-center justify-between"><span className="text-sm">Today's record</span><span className="text-xs">LIVE LOG</span></div><div className="mt-5 flex items-end gap-3"><span className="text-5xl font-semibold">07</span><span className="pb-1 text-sm text-primary-foreground/75">completed tasks</span></div><div className="mt-5 h-1.5 overflow-hidden rounded bg-primary-foreground/20"><div className="h-full w-2/3 rounded bg-primary-foreground" /></div></div>
       </section>
       <section className="flex min-h-[560px] flex-col justify-center p-6 sm:p-10">
@@ -217,14 +219,14 @@ function AuthScreen(props: { email: string; setEmail: (v: string) => void; passw
           {props.notice && <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">{props.notice}</p>}
           <Button className="h-11 w-full" disabled={props.busy}>{props.busy ? <LoaderCircle className="animate-spin" /> : null}{props.authMode === "sign-in" ? "Sign in" : "Create account"}</Button>
         </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">{props.authMode === "sign-in" ? "New to TaqProof?" : "Already have an account?"}{" "}<button className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => props.setAuthMode(props.authMode === "sign-in" ? "create" : "sign-in")}>{props.authMode === "sign-in" ? "Create an account" : "Sign in"}</button></p>
+        <p className="mt-6 text-center text-sm text-muted-foreground">{props.authMode === "sign-in" ? "New to TraqProof?" : "Already have an account?"}{" "}<button className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => props.setAuthMode(props.authMode === "sign-in" ? "create" : "sign-in")}>{props.authMode === "sign-in" ? "Create an account" : "Sign in"}</button></p>
         <p className="mt-auto pt-10 text-xs text-muted-foreground">Sign-in accounts only. No public task details.</p>
       </section>
     </div>
   </main>;
 }
 
-function Brand() { return <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground"><FileCheck2 className="h-5 w-5" /></span><span className="text-lg font-semibold">TaqProof</span></div>; }
+function Brand() { return <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground"><FileCheck2 className="h-5 w-5" /></span><span className="text-lg font-semibold">TraqProof</span></div>; }
 
 function NavButton(props: { active: boolean; label: string; icon: typeof LayoutDashboard; onClick: () => void; compact?: boolean }) {
   const Icon = props.icon;
@@ -242,14 +244,14 @@ function HomeView(props: { email: string; tasks: Task[]; proofs: Proof[]; comple
   </>;
 }
 
-function Metric(props: { label: string; value: number; note: string; tone?: "good" | "bad" }) { return <div className="glass-panel rounded-md p-5"><p className="text-sm text-muted-foreground">{props.label}</p><div className={`mt-4 text-3xl font-semibold ${props.tone === "good" ? "text-primary" : props.tone === "bad" ? "text-destructive" : ""}`}>{props.value}</div><p className="mt-1 text-xs text-muted-foreground">{props.note}</p></div>; }
+function Metric(props: { label: string; value: number; note: string; tone?: "good" | "bad" | undefined }) { return <div className="glass-panel rounded-md p-5"><p className="text-sm text-muted-foreground">{props.label}</p><div className={`mt-4 text-3xl font-semibold ${props.tone === "good" ? "text-primary" : props.tone === "bad" ? "text-destructive" : ""}`}>{props.value}</div><p className="mt-1 text-xs text-muted-foreground">{props.note}</p></div>; }
 
 function TaskList(props: { tasks: Task[]; proofs: Proof[]; onProof: (task: Task) => void; compact?: boolean }) {
   const list = props.compact ? props.tasks : props.tasks;
   return <section className="space-y-4"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-primary">TASK REGISTER</p><h1 className="mt-2 text-3xl font-semibold">{props.compact ? "" : "Tasks"}</h1></div><p className="text-sm text-muted-foreground">{list.length} {list.length === 1 ? "task" : "tasks"}</p></div><div className="divide-y divide-border rounded-md border border-border bg-card">{list.map((task) => <TaskRow key={task.id} task={task} proof={props.proofs.find((item) => item.task_id === task.id)} onProof={props.onProof} />)}{!list.length && <p className="p-8 text-center text-sm text-muted-foreground">No tasks yet. Add one to get started.</p>}</div></section>;
 }
 
-function TaskRow(props: { task: Task; proof?: Proof; onProof: (task: Task) => void }) {
+function TaskRow(props: { task: Task; proof?: Proof | undefined; onProof: (task: Task) => void }) {
   const status = getStatus(props.task);
   return <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5"><div className={`grid h-9 w-9 shrink-0 place-items-center rounded-md ${status === "completed" ? "bg-accent text-accent-foreground" : status === "missed" ? "bg-destructive/10 text-destructive" : "bg-secondary text-primary"}`}>{status === "completed" ? <Check className="h-4 w-4" /> : status === "missed" ? <X className="h-4 w-4" /> : <Clock3 className="h-4 w-4" />}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{props.task.title}</h3><StatusBadge status={status} /></div><p className="mt-1 text-xs text-muted-foreground">{props.task.category} · due {formatTime(props.task.deadline)} · grace {props.task.grace_period_minutes} min</p>{props.proof && <p className="mt-1 text-xs text-muted-foreground">Proof sent {formatDateTime(props.proof.uploaded_at)} · {props.proof.verification_status}</p>}</div>{status === "pending" || status === "overdue" ? <Button size="sm" onClick={() => props.onProof(props.task)}><Camera /> Add proof</Button> : null}</div>;
 }
