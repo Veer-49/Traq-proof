@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Camera, Check, Clock3, FileCheck2, History, LayoutDashboard, ListTodo, LoaderCircle, LogOut, Plus, ShieldCheck, X } from "lucide-react";
+import { Activity, BellRing, Camera, Check, Clock3, FileCheck2, History, LayoutDashboard, ListTodo, LoaderCircle, LogOut, Plus, ShieldCheck, X } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Task = Tables<"tasks">;
 type Proof = Tables<"proofs">;
+type TaskLog = Tables<"task_logs">;
+type AlarmLog = Tables<"alarm_logs">;
 type Page = "home" | "tasks" | "add" | "history" | "admin";
 
 export const Route = createFileRoute("/")({
@@ -34,6 +36,8 @@ function TraqProof() {
   const [page, setPage] = useState<Page>("home");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [proofs, setProofs] = useState<Proof[]>([]);
+  const [taskLogs, setTaskLogs] = useState<TaskLog[]>([]);
+  const [alarmLogs, setAlarmLogs] = useState<AlarmLog[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -61,7 +65,21 @@ function TraqProof() {
     if (proofResult.error) throw proofResult.error;
     setTasks(taskResult.data ?? []);
     setProofs(proofResult.data ?? []);
-    setIsAdmin(roleResult.data?.role === "admin");
+    const admin = roleResult.data?.role === "admin";
+    setIsAdmin(admin);
+    if (admin) {
+      const [taskLogResult, alarmLogResult] = await Promise.all([
+        supabase.from("task_logs").select("*").order("event_at", { ascending: false }).limit(100),
+        supabase.from("alarm_logs").select("*").order("triggered_at", { ascending: false }).limit(100),
+      ]);
+      if (taskLogResult.error) throw taskLogResult.error;
+      if (alarmLogResult.error) throw alarmLogResult.error;
+      setTaskLogs(taskLogResult.data ?? []);
+      setAlarmLogs(alarmLogResult.data ?? []);
+    } else {
+      setTaskLogs([]);
+      setAlarmLogs([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -87,6 +105,8 @@ function TraqProof() {
     const channel = supabase.channel(`taqproof-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "proofs" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "task_logs" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "alarm_logs" }, refresh)
       .subscribe();
     const timer = window.setInterval(refresh, 60_000);
     return () => { window.clearInterval(timer); void supabase.removeChannel(channel); };
@@ -190,8 +210,8 @@ function TraqProof() {
           {page === "tasks" && <TaskList tasks={tasks} proofs={proofs} onProof={(task) => setProofTask(task)} />}
           {page === "add" && <AddTask busy={busy} title={taskTitle} setTitle={setTaskTitle} description={taskDescription} setDescription={setTaskDescription} category={taskCategory} setCategory={setTaskCategory} deadline={taskDeadline} setDeadline={setTaskDeadline} grace={grace} setGrace={setGrace} onSubmit={createTask} />}
           {page === "history" && <HistoryView tasks={tasks} proofs={proofs} urls={proofUrls} onOpen={loadProofImage} />}
-          {page === "admin" && isAdmin && <AdminView tasks={tasks} proofs={proofs} urls={proofUrls} onOpen={loadProofImage} onReview={reviewProof} />}
-          <p className="flex items-center gap-2 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" /> Deadlines are checked when this app is open. Browser reminders cannot override device silent mode or run reliably while closed.</p>
+          {page === "admin" && isAdmin && <AdminView tasks={tasks} proofs={proofs} taskLogs={taskLogs} alarmLogs={alarmLogs} urls={proofUrls} onOpen={loadProofImage} onReview={reviewProof} />}
+          <p className="flex items-center gap-2 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" /> Scheduled checks can send one-shot phone notifications while closed; they are not a continuous alarm and follow device settings.</p>
         </div>
       </main>
     </div>
@@ -270,10 +290,15 @@ function HistoryView(props: { tasks: Task[]; proofs: Proof[]; urls: Record<strin
   return <section className="space-y-6"><div><p className="text-xs font-semibold uppercase tracking-widest text-primary">YOUR RECORD</p><h1 className="mt-2 text-3xl font-semibold">Proof history</h1><p className="mt-2 text-sm text-muted-foreground">Completed tasks and their attached proof.</p></div><div className="space-y-3">{completed.map((task) => { const proof = props.proofs.find((item) => item.task_id === task.id); return <article key={task.id} className="glass-panel flex flex-wrap items-center gap-4 rounded-md p-4"><div className="grid h-10 w-10 place-items-center rounded-md bg-accent text-accent-foreground"><Check /></div><div className="min-w-0 flex-1"><h2 className="font-medium">{task.title}</h2><p className="mt-1 text-xs text-muted-foreground">{task.completed_at ? formatDateTime(task.completed_at) : formatDateTime(task.deadline)}</p></div>{proof && <><Badge variant="secondary">{proof.verification_status}</Badge><Button variant="outline" size="sm" onClick={() => props.onOpen(proof)}><FileCheck2 /> View proof</Button>{props.urls[proof.id] && <a className="basis-full" href={props.urls[proof.id]} target="_blank" rel="noreferrer"><img src={props.urls[proof.id]} alt={`Proof for ${task.title}`} className="max-h-72 rounded-md object-contain" /></a>}</>}</article>; })}{completed.length === 0 && <EmptyState title="Your record starts here" body="When you complete a task with proof, it will appear here." />}</div></section>;
 }
 
-function AdminView(props: { tasks: Task[]; proofs: Proof[]; urls: Record<string, string>; onOpen: (proof: Proof) => void; onReview: (proof: Proof, status: "verified" | "rejected") => void }) {
+function AdminView(props: { tasks: Task[]; proofs: Proof[]; taskLogs: TaskLog[]; alarmLogs: AlarmLog[]; urls: Record<string, string>; onOpen: (proof: Proof) => void; onReview: (proof: Proof, status: "verified" | "rejected") => void }) {
+  const [tab, setTab] = useState<"proofs" | "activity">("proofs");
   const pendingProofs = props.proofs.filter((proof) => proof.verification_status === "pending");
   const completed = props.tasks.filter((task) => task.status === "completed").length;
   const missed = props.tasks.filter((task) => task.status === "missed").length;
+  const events = [
+    ...props.taskLogs.map((log) => ({ id: `task-${log.id}`, taskId: log.task_id, userId: log.user_id, kind: log.event_type.replaceAll("_", " "), at: log.event_at, note: "" })),
+    ...props.alarmLogs.map((log) => ({ id: `alarm-${log.id}`, taskId: log.task_id, userId: log.user_id, kind: `${log.alarm_type.replaceAll("_", " ")} alarm`, at: log.triggered_at, note: log.acknowledged_at ? `Acknowledged ${formatDateTime(log.acknowledged_at)}` : "Not acknowledged" })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
   return <section className="space-y-6"><div><p className="text-xs font-semibold uppercase tracking-widest text-primary">OPERATIONS</p><h1 className="mt-2 text-3xl font-semibold">Review desk</h1><p className="mt-2 text-sm text-muted-foreground">Task totals and submitted proof across accounts.</p></div><div className="grid gap-3 sm:grid-cols-3"><Metric label="Tasks" value={props.tasks.length} note="visible to reviewers" /><Metric label="Completed" value={completed} note="proof received" tone="good" /><Metric label="Missed" value={missed} note="grace elapsed" tone={missed ? "bad" : undefined} /></div><div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Proof review</h2><Badge variant="secondary">{pendingProofs.length} pending</Badge></div><div className="space-y-3">{pendingProofs.map((proof) => { const task = props.tasks.find((row) => row.id === proof.task_id); return <article key={proof.id} className="glass-panel rounded-md p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-medium">{task?.title ?? "Task"}</p><p className="mt-1 text-xs text-muted-foreground">User {proof.user_id.slice(0, 8)} · {formatDateTime(proof.uploaded_at)}</p></div><Button variant="outline" size="sm" onClick={() => props.onOpen(proof)}><FileCheck2 /> Open proof</Button></div>{props.urls[proof.id] && <img src={props.urls[proof.id]} alt="Submitted task proof" className="mt-4 max-h-80 rounded-md object-contain" />}<div className="mt-4 flex gap-2"><Button size="sm" onClick={() => props.onReview(proof, "verified")}><Check /> Verify</Button><Button size="sm" variant="outline" onClick={() => props.onReview(proof, "rejected")}><X /> Reject</Button></div></article>; })}{pendingProofs.length === 0 && <EmptyState title="Nothing to review" body="New proof submissions will appear here." />}</div></section>;
 }
 
