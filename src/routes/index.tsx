@@ -17,6 +17,11 @@ type TaskLog = Tables<"task_logs">;
 type AlarmLog = Tables<"alarm_logs">;
 type Page = "home" | "tasks" | "add" | "history" | "admin";
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -53,7 +58,7 @@ function TraqProof() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState("");
   const [proofUrls, setProofUrls] = useState<Record<string, string>>({});
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallButton, setShowInstallButton] = useState(false);
 
   const loadData = useCallback(async (activeUser: User) => {
@@ -119,7 +124,7 @@ function TraqProof() {
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
       setShowInstallButton(true);
     };
     window.addEventListener("beforeinstallprompt", handler);
