@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Activity, BellRing, Camera, Check, Clock3, FileCheck2, History, LayoutDashboard, ListTodo, LoaderCircle, LogOut, Plus, ShieldCheck, X } from "lucide-react";
+import { Activity, BellRing, Camera, Check, Clock3, Download, FileCheck2, History, LayoutDashboard, ListTodo, LoaderCircle, LogOut, Plus, ShieldCheck, X } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -53,6 +53,8 @@ function TraqProof() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState("");
   const [proofUrls, setProofUrls] = useState<Record<string, string>>({});
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [showInstallButton, setShowInstallButton] = useState(false);
 
   const loadData = useCallback(async (activeUser: User) => {
     await supabase.rpc("evaluate_my_deadlines");
@@ -113,6 +115,30 @@ function TraqProof() {
   }, [user, loadData]);
 
   useEffect(() => () => { if (proofPreview) URL.revokeObjectURL(proofPreview); }, [proofPreview]);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setShowInstallButton(true);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  async function handleInstall() {
+    if (!deferredPrompt) {
+      setNotice("Installation not available. Try adding to home screen from browser menu.");
+      return;
+    }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      setNotice("App installed successfully!");
+      setShowInstallButton(false);
+    }
+    setDeferredPrompt(null);
+  }
 
   const todayTasks = useMemo(() => tasks.filter((task) => new Date(task.deadline).toDateString() === new Date().toDateString()), [tasks]);
   const completedToday = todayTasks.filter((task) => task.status === "completed").length;
@@ -202,7 +228,7 @@ function TraqProof() {
       <main className="min-w-0 flex-1 pb-24 lg:pb-8">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border/70 bg-background/85 px-5 py-4 backdrop-blur-lg md:px-8">
           <div className="lg:hidden"><Brand /></div><p className="hidden text-sm text-muted-foreground lg:block">{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date())}</p>
-          <div className="ml-auto flex items-center gap-3"><Button variant="outline" size="sm" onClick={() => enablePush().then((r) => setNotice(pushMessages[r])).catch((e) => setNotice(messageOf(e)))}>Enable alerts</Button><span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span><Button variant="outline" size="icon" className="lg:hidden" aria-label="Sign out" onClick={() => supabase.auth.signOut()}><LogOut /></Button></div>
+          <div className="ml-auto flex items-center gap-3"><Button variant="outline" size="sm" onClick={() => enablePush().then((r) => setNotice(pushMessages[r])).catch((e) => setNotice(messageOf(e)))}>Enable alerts</Button>{showInstallButton && <Button variant="outline" size="sm" onClick={handleInstall}><Download className="mr-2 h-4 w-4" />Download App</Button>}<span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span><Button variant="outline" size="icon" className="lg:hidden" aria-label="Sign out" onClick={() => supabase.auth.signOut()}><LogOut /></Button></div>
         </header>
         <div className="mx-auto max-w-5xl space-y-7 px-5 py-7 md:px-8 md:py-9" onPointerDown={unlockAlarmAudio}>
           {notice && <div role="status" className="flex items-start justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm">{notice}<Button variant="ghost" size="icon" className="-my-1 h-7 w-7" aria-label="Dismiss message" onClick={() => setNotice("")}><X /></Button></div>}
