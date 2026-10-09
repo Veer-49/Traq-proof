@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiCreateAdminRouteImport } from './routes/api/create-admin'
 import { Route as ApiPublicCronDeadlinesRouteImport } from './routes/api/public/cron/deadlines'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCreateAdminRoute = ApiCreateAdminRouteImport.update({
+  id: '/api/create-admin',
+  path: '/api/create-admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicCronDeadlinesRoute = ApiPublicCronDeadlinesRouteImport.update({
@@ -25,27 +31,31 @@ const ApiPublicCronDeadlinesRoute = ApiPublicCronDeadlinesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/create-admin': typeof ApiCreateAdminRoute
   '/api/public/cron/deadlines': typeof ApiPublicCronDeadlinesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/create-admin': typeof ApiCreateAdminRoute
   '/api/public/cron/deadlines': typeof ApiPublicCronDeadlinesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/create-admin': typeof ApiCreateAdminRoute
   '/api/public/cron/deadlines': typeof ApiPublicCronDeadlinesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/cron/deadlines'
+  fullPaths: '/' | '/api/create-admin' | '/api/public/cron/deadlines'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/cron/deadlines'
-  id: '__root__' | '/' | '/api/public/cron/deadlines'
+  to: '/' | '/api/create-admin' | '/api/public/cron/deadlines'
+  id: '__root__' | '/' | '/api/create-admin' | '/api/public/cron/deadlines'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiCreateAdminRoute: typeof ApiCreateAdminRoute
   ApiPublicCronDeadlinesRoute: typeof ApiPublicCronDeadlinesRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/create-admin': {
+      id: '/api/create-admin'
+      path: '/api/create-admin'
+      fullPath: '/api/create-admin'
+      preLoaderRoute: typeof ApiCreateAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/cron/deadlines': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiCreateAdminRoute: ApiCreateAdminRoute,
   ApiPublicCronDeadlinesRoute: ApiPublicCronDeadlinesRoute,
 }
 export const routeTree = rootRouteImport
