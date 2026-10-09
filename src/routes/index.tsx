@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlarmCenter, unlockAlarmAudio } from "@/components/AlarmCenter";
 import { enablePush, pushMessages } from "@/lib/push";
+import { enableNativeAlarms, isNativeApp, syncNativeAlarms } from "@/lib/native-alarms";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -105,6 +106,15 @@ function TraqProof() {
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, [loadData]);
+
+  useEffect(() => { syncNativeAlarms(tasks).catch(() => undefined); }, [tasks]);
+
+  async function handleEnableAlerts() {
+    try {
+      setNotice(await isNativeApp() ? await enableNativeAlarms() : pushMessages[await enablePush()]);
+      await syncNativeAlarms(tasks);
+    } catch (e) { setNotice(messageOf(e)); }
+  }
 
   useEffect(() => {
     if (!user) return;
