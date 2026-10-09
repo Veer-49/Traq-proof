@@ -24,7 +24,7 @@ export async function enableNativeAlarms(): Promise<string> {
   if (perm.display !== "granted") return "Allow notifications for TraqProof in your phone settings.";
   try {
     const exact = await LocalNotifications.checkExactNotificationSetting();
-    if (exact.exact_notification_setting !== "granted") await LocalNotifications.changeExactNotificationSetting();
+    if (exact.exact_alarm !== "granted") await LocalNotifications.changeExactNotificationSetting();
   } catch { /* iOS has no exact-alarm setting */ }
   return "Phone alarms are on. They ring even when TraqProof is closed.";
 }
@@ -41,7 +41,7 @@ export async function syncNativeAlarms(tasks: AlarmTask[]) {
   if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
 
   const now = Date.now();
-  const notifications = [];
+  const notifications: import("@capacitor/local-notifications").LocalNotificationSchema[] = [];
   for (const task of tasks) {
     if (!task.alarm_enabled || task.status !== "pending") continue;
     const due = new Date(task.deadline).getTime();
