@@ -12,3 +12,4 @@
 ## Application architecture
 - Keep task status transitions and admin authorization in the database, with RLS on user data, because client-side checks are not a security boundary.
 - Store authorization roles in a dedicated role table rather than on account or profile records, because client-editable profile fields must never grant privileges.
+- Closed-app alarms come from the Capacitor shell (capacitor.config.ts loads the published site) scheduling device local notifications in src/lib/native-alarms.ts, because browsers cannot ring when closed.
