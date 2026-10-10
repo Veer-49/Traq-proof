@@ -100,7 +100,7 @@ function TraqProof() {
       const [taskLogResult, alarmLogResult, profilesResult, rolesResult] = await Promise.all([
         supabase.from("task_logs").select("*").order("event_at", { ascending: false }).limit(100),
         supabase.from("alarm_logs").select("*").order("triggered_at", { ascending: false }).limit(100),
-        (supabase.from("user_profiles") as any).select("*"),
+        (supabase.rpc as any)("list_users_for_admin"),
         supabase.from("user_roles").select("user_id, role"),
       ]);
       if (taskLogResult.error) throw taskLogResult.error;
@@ -109,9 +109,14 @@ function TraqProof() {
       if (rolesResult.error) throw rolesResult.error;
       setTaskLogs(taskLogResult.data ?? []);
       setAlarmLogs(alarmLogResult.data ?? []);
-      
-      // Use profiles as-is; if empty, it means no users have profiles yet
-      setUserProfiles((profilesResult.data ?? []) as UserProfile[]);
+
+      // Admin directory of every registered account; email is the fallback when no name was saved
+      const directory = (profilesResult.data ?? []) as { user_id: string; full_name: string; email: string }[];
+      setUserProfiles(directory.map((row) => ({
+        id: row.user_id,
+        user_id: row.user_id,
+        full_name: row.full_name?.trim() || row.email || row.user_id.slice(0, 8),
+      })) as UserProfile[]);
     } else {
       setTaskLogs([]);
       setAlarmLogs([]);
