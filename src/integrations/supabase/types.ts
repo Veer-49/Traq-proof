@@ -421,6 +421,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      list_users_for_admin: {
+        Args: never
+        Returns: {
+          email: string
+          full_name: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"
