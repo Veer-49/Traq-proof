@@ -28,56 +28,41 @@ jobs:
 
       - name: Add alarm sound and permissions
         run: |
-          mkdir -p ios/App/App/public
-          cp native-assets/traqproof_alarm.wav ios/App/App/public/traqproof_alarm.wav
+          # Copy alarm sound directly to the iOS app bundle root
+          cp native-assets/traqproof_alarm.wav ios/App/App/traqproof_alarm.wav
           
           # Add notification permissions to Info.plist
           PLIST=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string remote-notification" "$PLIST" 2>/dev/null || true
-          
-          # Add usage descriptions
           /usr/libexec/PlistBuddy -c "Add :NSUserNotificationUsageDescription string 'TraqProof needs notification permission to remind you about task deadlines.'" "$PLIST" 2>/dev/null || true
-          
           cat "$PLIST"
 
-      - name: Sync
+      - name: Sync Capacitor iOS
         run: npx cap sync ios
 
       - name: Build iOS app
-        working-directory: ios
+        working-directory: ios/App
         run: |
-          # Install dependencies
-          pod install
-          
-          # Build the app (no code signing - will be done by AltStore/SideStore)
           xcodebuild -workspace App.xcworkspace \
             -scheme App \
             -configuration Debug \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             build
 
       - name: Archive and create IPA
-        working-directory: ios
+        working-directory: ios/App
         run: |
-          # Create .app bundle from build output
-          APP_PATH="build/Build/Products/Debug-iphoneos/App.app"
-          IPA_PATH="TraqProof.ipa"
-          
-          # Create temporary directory for IPA
           mkdir -p Payload
-          cp -R "$APP_PATH" Payload/
-          
-          # Create IPA
-          zip -r "$IPA_PATH" Payload/
-          
-          # Cleanup
+          cp -R "build/Build/Products/Debug-iphoneos/App.app" Payload/
+          zip -r TraqProof.ipa Payload/
           rm -rf Payload
 
       - uses: actions/upload-artifact@v4
         with:
           name: TraqProof-ios
-          path: ios/TraqProof.ipa
+          path: ios/App/TraqProof.ipa
