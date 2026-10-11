@@ -151,3 +151,13 @@
     box-shadow: 0 12px 36px oklch(0.3 0.035 210 / 0.06);
   }
 }
+
+/* Hide Lovable badge */
+#lovable-badge,
+[data-lovable-badge],
+div:has(> a[href*="lovable.dev"]) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
