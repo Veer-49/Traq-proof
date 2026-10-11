@@ -23,11 +23,8 @@ jobs:
       - name: Install dependencies
         run: bun install
 
-      - name: Build web assets
-        run: bun run build
-
       - name: Create iOS project
-        run: npx cap add ios
+        run: npx cap add ios || true
 
       - name: Add alarm sound and permissions
         run: |

@@ -3,7 +3,11 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "app.traqproof.mobile",
   appName: "TraqProof",
-  webDir: "dist/client",
+  webDir: "native-assets",
+  server: {
+    url: "https://proof-bound-tasks.lovable.app",
+    cleartext: false,
+  },
   plugins: {
     LocalNotifications: {
       sound: "traqproof_alarm.wav",
